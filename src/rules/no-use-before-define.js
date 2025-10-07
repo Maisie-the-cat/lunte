@@ -1,21 +1,13 @@
-const allowedGlobals = new Set([
-  'console',
-  'process',
-  'global',
-  'globalThis',
-  'window',
-  'module',
-  'exports',
-  'require',
-  '__dirname',
-  '__filename',
-]);
+import { Severity } from '../core/constants.js';
+
+const ALWAYS_ALLOWED = new Set(['undefined', 'NaN', 'Infinity', 'arguments']);
 
 export const noUseBeforeDefine = {
   meta: {
     name: 'no-use-before-define',
     description: 'Disallow using variables before they are defined.',
     recommended: true,
+    defaultSeverity: Severity.error,
   },
   create(context) {
     return {
@@ -26,7 +18,7 @@ export const noUseBeforeDefine = {
           return;
         }
 
-        if (allowedGlobals.has(node.name)) {
+        if (ALWAYS_ALLOWED.has(node.name) || context.isGlobal(node.name)) {
           return;
         }
 
